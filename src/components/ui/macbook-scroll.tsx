@@ -32,30 +32,74 @@ export const Lid = ({
   src?: string;
 }) => {
   return (
-    <div className="relative [perspective:1000px] [transform-style:preserve-3d]">
-      {/* Authentic Unfolding Display Screen (Hinged at bottom) */}
+    <div className="relative [transform-style:preserve-3d]">
+      {/* Authentic Unfolding Display Screen (Hinged at bottom, double-sided 3D shell) */}
       <motion.div
         style={{
           rotateX: rotate,
           transformOrigin: "bottom",
           transformStyle: "preserve-3d",
         }}
-        className="relative h-80 sm:h-96 w-[32rem] rounded-t-2xl rounded-b-sm bg-[#09090b] p-2.5 border-t border-x border-zinc-700/80 shadow-[0_24px_50px_rgba(0,0,0,0.85)] z-20"
+        className="relative h-80 sm:h-96 w-[32rem] z-20"
       >
-        {/* Top Bezel with Camera Dot */}
-        <div className="absolute top-1.5 inset-x-0 flex items-center justify-center z-30">
-          <div className="h-1.5 w-1.5 rounded-full bg-zinc-800 border border-zinc-700 shadow-inner" />
+        {/* Front Face: Display Screen (revealed as MacBook opens) */}
+        <div
+          style={{
+            backfaceVisibility: "hidden",
+            transform: "translateZ(2px)",
+          }}
+          className="absolute inset-0 rounded-t-2xl rounded-b-sm bg-[#09090b] p-2.5 border-t border-x border-zinc-700/80 shadow-[0_24px_50px_rgba(0,0,0,0.85)]"
+        >
+          {/* Top Bezel with Camera Dot */}
+          <div className="absolute top-1.5 inset-x-0 flex items-center justify-center z-30">
+            <div className="h-1.5 w-1.5 rounded-full bg-zinc-800 border border-zinc-700 shadow-inner" />
+          </div>
+
+          {/* Display Frame */}
+          <div className="relative h-full w-full rounded-lg bg-zinc-950 border border-white/[0.08] overflow-hidden shadow-inner">
+            <img
+              src={src as string}
+              alt="Interactive Workstation build"
+              className="h-full w-full rounded-lg object-cover object-top"
+            />
+            {/* Subtle Screen Reflection Glare */}
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-white/[0.04] via-transparent to-transparent" />
+          </div>
         </div>
 
-        {/* Display Frame */}
-        <div className="relative h-full w-full rounded-lg bg-zinc-950 border border-white/[0.08] overflow-hidden shadow-inner">
-          <img
-            src={src as string}
-            alt="Interactive Workstation build"
-            className="h-full w-full rounded-lg object-cover object-top"
-          />
-          {/* Subtle Screen Reflection Glare */}
-          <div className="pointer-events-none absolute inset-0 bg-gradient-to-tr from-white/[0.04] via-transparent to-transparent" />
+        {/* Back Face: Authentic Space Black Aluminum Lid Shell (visible when MacBook is closed at rest) */}
+        <div
+          style={{
+            backfaceVisibility: "hidden",
+            transform: "rotateX(180deg) translateZ(2px)",
+          }}
+          className="absolute inset-0 rounded-2xl bg-gradient-to-b from-[#424249] via-[#25252b] to-[#121216] border border-white/[0.12] shadow-[0_28px_70px_rgba(0,0,0,0.95),inset_0_1px_0_rgba(255,255,255,0.22),inset_0_-1px_0_rgba(0,0,0,0.8)] flex items-center justify-center overflow-hidden"
+        >
+          {/* Subtle anodized aluminum specular gradient */}
+          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_15%,rgba(255,255,255,0.08),transparent_65%)]" />
+
+          {/* Authentic Glossy Black Apple Logo */}
+          <svg
+            viewBox="0 0 384 512"
+            aria-hidden="true"
+            className="relative w-14 h-16 sm:w-16 sm:h-[4.5rem] drop-shadow-[0_1px_1px_rgba(255,255,255,0.08)]"
+          >
+            <defs>
+              <linearGradient id="macbook-apple-gloss" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stopColor="#1c1c20" />
+                <stop offset="48%" stopColor="#09090b" />
+                <stop offset="50%" stopColor="#020203" />
+                <stop offset="100%" stopColor="#000000" />
+              </linearGradient>
+            </defs>
+            <path
+              fill="url(#macbook-apple-gloss)"
+              d="M318.7 268.7c-.2-36.7 16.4-64.4 50-84.8-18.8-26.9-47.2-41.7-84.7-44.6-35.5-2.8-74.3 20.7-88.5 20.7-15 0-49.4-19.7-76.4-19.7C63.3 141.2 4 184.8 4 273.5q0 39.3 14.4 81.2c12.8 36.7 59 126.7 107.2 125.2 25.2-.6 43-17.9 75.8-17.9 31.8 0 48.3 17.9 76.4 17.9 48.6-.7 90.4-82.5 102.6-119.3-65.2-30.7-61.7-90-61.7-91.9zm-56.6-164.2c27.3-32.4 24.8-61.9 24-72.5-24.1 1.4-52 16.4-67.9 34.9-17.5 19.8-27.8 44.3-25.6 71.9 26.1 2 49.9-11.4 69.5-34.3z"
+            />
+          </svg>
+
+          {/* Subtle front lip chamfer highlight */}
+          <div className="absolute bottom-0 inset-x-0 h-px bg-gradient-to-r from-transparent via-white/[0.14] to-transparent" />
         </div>
       </motion.div>
     </div>
@@ -79,32 +123,34 @@ export const MacbookScroll = ({
     offset: ["start start", "end end"],
   });
 
-  // Smooth scroll-driven 3D unfold transforms
-  // Rotate lid from closed/angled (-28deg) to fully open upright (0deg)
-  const rotate = useTransform(scrollYProgress, [0.04, 0.1, 0.42], [-28, -28, 0]);
-  
+  // Smooth scroll-driven 3D unfold transforms:
+  // Starts completely closed (-122deg flush onto the tilted +58deg base), then opens smoothly to upright (0deg)
+  const rotate = useTransform(scrollYProgress, [0.02, 0.55], [-122, 0]);
+  const baseRotate = useTransform(scrollYProgress, [0.02, 0.55], [58, 12]);
+  const chassisY = useTransform(scrollYProgress, [0.02, 0.55], [-90, 0]);
+
   // Title fade and slight upward float as scroll begins
   const textTransform = useTransform(scrollYProgress, [0, 0.22], [0, -25]);
   const textOpacity = useTransform(scrollYProgress, [0, 0.18], [1, 0]);
 
   // Subtle zoom-in after unfolding for cinematic immersion
-  const workstationZoom = useTransform(scrollYProgress, [0.42, 0.85], [1, 1.06]);
+  const workstationZoom = useTransform(scrollYProgress, [0.55, 0.9], [1, 1.03]);
 
   return (
     <div
       ref={ref}
       className="relative min-h-[165vh] sm:min-h-[185vh] md:min-h-[200vh] w-full"
     >
-      {/* Sticky viewport stage: stays pinned during the scroll-driven unfold animation */}
-      <div className="sticky top-0 h-[100dvh] w-full flex flex-col items-center justify-center overflow-x-clip px-2 sm:px-4 pt-16 sm:pt-20 md:pt-14 pb-4">
+      {/* Sticky viewport stage: stays pinned in the safe zone below the fixed navbar */}
+      <div className="sticky top-0 h-[100dvh] w-full flex flex-col items-center justify-center overflow-x-clip px-2 sm:px-4 pt-20 sm:pt-24 pb-6">
         
-        {/* Title header */}
+        {/* Title header (floats above closed chassis on md+ so open laptop centers cleanly below navbar) */}
         <motion.div
           style={{
             translateY: textTransform,
             opacity: textOpacity,
           }}
-          className="mb-2 sm:mb-5 md:mb-8 text-center px-4 max-w-2xl shrink-0"
+          className="mb-2 sm:mb-4 md:mb-0 md:absolute md:top-24 md:inset-x-0 md:mx-auto z-20 pointer-events-none text-center px-4 max-w-2xl shrink-0"
         >
           {title || (
             <span className="text-xl sm:text-2xl md:text-3xl lg:text-4xl 2xl:text-5xl font-extrabold tracking-tight text-zinc-100 leading-tight">
@@ -116,15 +162,16 @@ export const MacbookScroll = ({
           )}
         </motion.div>
 
-        {/* Responsive Scale Container (Explicit layout height matching scaled device to prevent flex vertical overflow clipping) */}
-        <div className="relative w-full max-w-[32rem] h-[380px] sm:h-[510px] md:h-[680px] flex items-center justify-center shrink-0">
-          <div className="flex flex-col items-center origin-center transition-transform scale-[0.58] sm:scale-[0.80] md:scale-95 lg:scale-100 2xl:scale-110 [perspective:1000px] shrink-0">
-            {/* Framer Motion zoom container */}
+        {/* Responsive Scale Container (Fits entire open laptop cleanly in safe viewport below navbar) */}
+        <div className="relative w-full max-w-[32rem] h-[380px] sm:h-[500px] md:h-[580px] xl:h-[600px] 2xl:h-[680px] flex items-center justify-center shrink-0">
+          <div className="flex flex-col items-center origin-center transition-transform scale-[0.58] sm:scale-[0.74] md:scale-[0.76] lg:scale-[0.78] xl:scale-[0.80] 2xl:scale-[0.92] [perspective:1200px] shrink-0">
+            {/* Framer Motion zoom & vertical centering container */}
             <motion.div
               style={{
                 scale: workstationZoom,
+                y: chassisY,
               }}
-              className="flex flex-col items-center origin-center"
+              className="flex flex-col items-center origin-center [transform-style:preserve-3d]"
             >
               {/* Authentic Screen Lid with 3D Hinge Transform */}
               <Lid
@@ -136,7 +183,14 @@ export const MacbookScroll = ({
               <div className="relative h-2 w-[82%] bg-gradient-to-b from-[#18181b] via-[#111113] to-[#09090b] border-x border-zinc-800 z-10 -mt-px shadow-sm" />
 
               {/* Authentic Aceternity Space Gray Aluminum Keyboard Base Deck */}
-              <div className="relative -mt-px h-[20rem] sm:h-[22rem] w-[32rem] overflow-hidden rounded-b-2xl bg-gradient-to-b from-[#24242a] via-[#1e1e24] to-[#141418] border-x border-b border-zinc-700/60 shadow-[0_25px_60px_rgba(0,0,0,0.95),inset_0_1px_0_rgba(255,255,255,0.18)]">
+              <motion.div
+                style={{
+                  rotateX: baseRotate,
+                  transformOrigin: "top",
+                  transformStyle: "preserve-3d",
+                }}
+                className="relative -mt-px h-[20rem] sm:h-[22rem] w-[32rem] overflow-hidden rounded-b-2xl bg-gradient-to-b from-[#24242a] via-[#1e1e24] to-[#141418] border-x border-b border-zinc-700/60 shadow-[0_25px_60px_rgba(0,0,0,0.95),inset_0_1px_0_rgba(255,255,255,0.18)]"
+              >
                 {/* Above keyboard bar */}
                 <div className="relative h-8 sm:h-10 w-full">
                   <div className="absolute inset-x-0 mx-auto h-3.5 sm:h-4 w-[80%] bg-[#050505] rounded-b-sm" />
@@ -168,7 +222,7 @@ export const MacbookScroll = ({
 
                 {/* GitHub Badge on Base Deck */}
                 {badge && <div className="absolute bottom-4 left-4 z-20">{badge}</div>}
-              </div>
+              </motion.div>
             </motion.div>
           </div>
         </div>

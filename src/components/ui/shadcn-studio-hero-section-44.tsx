@@ -571,7 +571,7 @@ const GreetingWord = ({ greetings, intervalMs = 2200 }: { greetings: string[]; i
   return (
     <>
       <span className='sr-only'>{greetings[0]}</span>
-      <span aria-hidden='true' className='mr-2 inline-grid overflow-hidden align-bottom'>
+      <span aria-hidden='true' className='mr-2 inline-grid overflow-hidden align-baseline pt-[0.24em] pb-[0.18em] -mt-[0.24em] -mb-[0.18em] leading-[1.15]'>
         {greetings.map(word => (
           <span key={word} className='invisible col-start-1 row-start-1 whitespace-nowrap'>
             {word}

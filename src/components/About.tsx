@@ -66,7 +66,7 @@ const TRAJECTORY_STAGES = [
     phase: "02",
     title: "Production Proof",
     context: "Client Platforms",
-    description: "Shipped commercial web applications for furniture enterprises and commercial services with dynamic catalogs.",
+    description: "Shipped commercial web applications for furniture retail and digital agency clients with dynamic catalogs.",
     status: "Verified Builds",
   },
   {

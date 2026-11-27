@@ -15,7 +15,7 @@ export default function MacbookScrollDemo() {
             <Badge className="h-10 w-10 -rotate-12 transform" />
           </a>
         }
-        src="https://i.ibb.co/6RzLTksw/Screenshot-2026-01-04-122725.png"
+        src="https://i.ibb.co/4ZbTCf9K/Screenshot-2026-05-28-155954.png"
         showGradient={false}
       />
     </div>
